@@ -8,7 +8,8 @@ class TacheForm {
     var description: String = ""
     @field:DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     var dateEcheance: LocalDate? = null
-
+    // Proposé uniquement lors de la modification d'une tâche.
+    var termine: Boolean = false
 
 
 }

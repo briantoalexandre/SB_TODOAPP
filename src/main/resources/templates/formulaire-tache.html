@@ -1,14 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{base :: base(~{::content},
-'TodoApp-Créer une tâche', 'mes-taches')}">
+      th:replace="~{base :: base(~{::content}, ${idTache != null ? 'TodoApp-Modifier une tâche' : 'TodoApp-Créer une tâche'}, 'mes-taches')}">
 <div th:fragment="content" class="container py-4">
+    <!-- Dans la balise html, remplacer th:replace : -->
+    <html xmlns:th="http://www.thymeleaf.org"
+          th:replace="~{base :: base(~{::content}, ${idTache != null ? 'TodoApp-Modifier une tâche' : 'TodoApp-Créer une tâche'}, 'mes-taches')}">
+    <!-- Remplacer le bloc h1 existant : -->
     <h1 class="mb-4">
-        <i class="bi bi-plus-circle"></i> Créer une tâche personnelle
+        <i class="bi" th:classappend="${idTache != null} ? 'bi-pencil-square' : 'bi-plus-circle'"></i>
+        <span th:text="${idTache != null} ? 'Modifier une tâche personnelle' : 'Créer une tâche personnelle'"></span>
     </h1>
     <!-- Bandeau utilisateur, puis carte contenant le formulaire -->
     <div class="alert alert-info">
-        <i class="bi bi-person-circle"></i> Cette tâche sera attribuée à
+        <i class="bi bi-person-circle"></i>
+        <span th:text="${idTache != null} ? 'Cette tâche appartient à' : 'Cette tâche sera attribuée à'"></span>
         <strong th:text="${utilisateurActif.prenom + ' ' + utilisateurActif.nom}"></strong>.
     </div>
 
@@ -18,8 +23,9 @@
             <p class="text-muted">
                 Les champs marqués d'un astérisque (*) sont obligatoires.
             </p>
-            <!-- Formulaire de saisie d'une tâche -->
-            <form th:action="@{/mes-taches/creer}" th:object="${tacheForm}" method="post">
+            <!-- Formulaire de saisie/modification d'une tâche -->
+            <form th:action="${idTache != null} ? @{/mes-taches/{id}/modifier(id=${idTache})} : @{/mes-taches/creer}"
+                  th:object="${tacheForm}" method="post">
                 <!-- Message d'erreur, champs et boutons à insérer ici -->
                 <div class="mb-3">
                     <label for="titre" class="form-label">Titre *</label>
@@ -38,6 +44,14 @@
                         <label for="description" class="form-label">Description</label>
                         <textarea th:field="*{description}" class="form-control" rows="4"></textarea>
                     </div>
+
+                    <div th:if="${idTache != null}" class="form-check mb-4">
+                        <input type="checkbox" th:field="*{termine}" class="form-check-input">
+                        <label th:for="${#ids.prev('terminee')}" class="form-check-label">
+                            Tâche terminée
+                        </label>
+                    </div>
+
                     <div class="mb-4">
                         <label for="dateEcheance" class="form-label">Date d'échéance</label>
                         <input type="date" th:field="*{dateEcheance}" class="form-control"
@@ -52,7 +66,8 @@
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Enregistrer la tâche
+                        <i class="bi bi-check-circle"></i>
+                        <span th:text="${idTache != null} ? 'Enregistrer les modifications' : 'Enregistrer la tâche'"></span>
                     </button>
                     <a th:href="@{/mes-taches}" class="btn btn-outline-secondary ms-2">Annuler</a>
                     <!-- Formulaire de saisie d'une tâche -->

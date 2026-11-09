@@ -13,6 +13,7 @@ import org.springframework.validation.BindingResult
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
+import org.springframework.web.bind.annotation.PathVariable
 
 @Controller
 class MesTachesController(
@@ -85,6 +86,7 @@ class MesTachesController(
             return "formulaire-tache"
         }
 
+
         val tache = Tache(
             titre = formulaire.titre.trim(),
             description = formulaire.description.trim().ifBlank { null },
@@ -94,6 +96,61 @@ class MesTachesController(
         tacheRepository.save(tache)
         redirectAttributes.addFlashAttribute("messageSucces", "La tâche a bien été créée.")
         return "redirect:/mes-taches"
+
+        validerFormulaire(formulaire, bindingResult)
+        // BindingResult contient aussi les éventuelles erreurs de conversion de date.
+        if (bindingResult.hasErrors()) {
+            return "formulaire-tache"
+        }
+
     }
 
+
+
+    // Dans la classe MesTachesController :
+    @GetMapping("/mes-taches/{id}/modifier")
+    fun formulaireModification(
+        @PathVariable("id") id: Long,
+        model: Model,
+        session: HttpSession,
+        redirectAttributes: RedirectAttributes
+    ): String {
+        val utilisateur = rechercherUtilisateurActif(session)
+        if (utilisateur == null) {
+            redirectAttributes.addFlashAttribute("messageErreur",
+                "Sélectionnez un utilisateur avant de modifier une tâche.")
+            return "redirect:/mes-taches"
+        }
+        val tache = tacheRepository.findByIdTacheAndUtilisateur_IdUtilisateur(
+            id, requireNotNull(utilisateur.idUtilisateur)
+        )
+        if (tache == null) {
+            redirectAttributes.addFlashAttribute("messageErreur",
+                "Cette tâche est introuvable ou ne vous appartient pas.")
+            return "redirect:/mes-taches"
+        }
+        val formulaire = TacheForm().apply {
+            titre = tache.titre
+            description = tache.description.orEmpty()
+            dateEcheance = tache.dateEcheance
+            termine = tache.terminee
+        }
+        model.addAttribute("tacheForm", formulaire)
+        model.addAttribute("idTache", id)
+        return "formulaire-tache"
+    }
+
+    // Méthode de validation du formulaire :
+    private fun validerFormulaire(formulaire: TacheForm, bindingResult: BindingResult) {
+        if (formulaire.titre.isBlank()) {
+            bindingResult.rejectValue("titre", "titre.obligatoire",
+                "Le titre est obligatoire.")
+        } else if (formulaire.titre.length > 255) {
+            bindingResult.rejectValue(
+                "titre", "titre.longueur",
+                "Le titre ne doit pas dépasser 255 caractères."
+            )
+        }
+
+    }
 }

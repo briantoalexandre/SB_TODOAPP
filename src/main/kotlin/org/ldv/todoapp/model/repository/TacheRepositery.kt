@@ -23,9 +23,9 @@ interface TacheRepository: JpaRepository<Tache, Long> {
         titre: String
     ): Tache?
 
-
-
-
-
+    fun findByIdTacheAndUtilisateur_IdUtilisateur(
+        idTache: Long,
+        idUtilisateur: Long
+    ): Tache?
 
 }

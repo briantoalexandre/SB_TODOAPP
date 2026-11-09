@@ -56,7 +56,13 @@
                     <table class="table table-striped table-hover align-middle">
                         <thead class="table-light">
                         <tr>
-                            <th>Identifiant</th> <th>Titre</th><th>Description</th><th>Date de création</th> <th>Échéance</th><th>État</th>
+                            <th>Identifiant</th>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Date de création</th>
+                            <th>Échéance</th>
+                            <th>État</th>
+                            <th>Actions</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -74,6 +80,14 @@
                                       th:classappend="${tache.terminee} ? 'text-bg-success' : 'text-bg-warning'"
                                       th:text="${tache.terminee} ? 'Terminée' : 'En cours'">
                                 </span>
+                            </td>
+                            <!-- Action modifier la tâche -->
+                            <td>
+                                <a th:href="@{/mes-taches/{id}/modifier(id=${tache.idTache})}"
+                                   class="btn btn-outline-primary btn-sm"
+                                   th:aria-label="${'Modifier la tâche : ' + tache.titre}">
+                                    <i class="bi bi-pencil-square"></i> Modifier
+                                </a>
                             </td>
                         </tr>
                         </tbody>
