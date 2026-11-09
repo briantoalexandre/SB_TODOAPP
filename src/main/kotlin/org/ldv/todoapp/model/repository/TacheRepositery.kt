@@ -16,5 +16,16 @@ interface TacheRepository: JpaRepository<Tache, Long> {
             """)
     fun findAllAvecUtilisateur(): List<Tache>
 
+    fun findByReferenceDemo(referenceDemo: String): Tache?
+
+    fun findFirstByUtilisateur_IdUtilisateurAndTitreAndReferenceDemoIsNullOrderByIdTacheAsc(
+        idUtilisateur: Long,
+        titre: String
+    ): Tache?
+
+
+
+
+
 
 }

@@ -24,5 +24,7 @@ interface UtilisateurRepository : JpaRepository<Utilisateur, Long> {
     """)
     fun findByIdAvecRole(@Param("id") id: Long): Utilisateur?
 
+    fun findByReferenceDemo(referenceDemo: String): Utilisateur?
+
 
 }

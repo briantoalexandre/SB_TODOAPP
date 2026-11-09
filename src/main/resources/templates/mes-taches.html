@@ -2,15 +2,26 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{base :: base(~{::content}, 'TodoApp-Mes tâches', 'mes-taches')}">
 <div th:fragment="content" class="container py-4">
+
     <!-- Titre de la page -->
     <h1 class="mb-4">
         <i class="bi bi-list-check"></i> Mes tâches
     </h1>
+
+    <!-- Messages flash -->
+    <div th:if="${messageSucces != null}" class="alert alert-success"
+         role="status" th:text="${messageSucces}">
+    </div>
+    <div th:if="${messageErreur != null}" class="alert alert-warning"
+         role="alert" th:text="${messageErreur}">
+    </div>
+
     <!-- Aucun utilisateur sélectionné -->
     <div th:if="${utilisateurActif == null}" class="alert alert-warning" role="alert">
         <i class="bi bi-exclamation-triangle"></i>
         Aucun utilisateur sélectionné. Veuillez choisir un utilisateur dans le menu supérieur.
     </div>
+
     <!-- Affichage si un utilisateur est sélectionné -->
     <div th:if="${utilisateurActif != null}">
         <!-- Présentation de l'utilisateur -->
@@ -18,11 +29,20 @@
             <i class="bi bi-person-circle"></i> Tâches de
             <strong th:text="${utilisateurActif.prenom + ' ' + utilisateurActif.nom}"></strong>
         </div>
+
         <!-- Aucune tâche enregistrée -->
         <div th:if="${#lists.isEmpty(taches)}" class="alert alert-secondary">
             <i class="bi bi-info-circle"></i>
             Aucune tâche enregistrée pour cet utilisateur.
         </div>
+
+        <!-- Ajout d'une tâche-->
+        <div class="mb-4">
+            <a th:href="@{/mes-taches/creer}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Créer une tâche
+            </a>
+        </div>
+
         <!-- Tableau des tâches -->
         <div th:if="${not #lists.isEmpty(taches)}" class="card shadow-sm">
             <div class="card-header">
